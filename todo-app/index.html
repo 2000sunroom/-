@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>予約システム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ログイン画面 -->
+    <div class="screen" id="loginScreen">
+      <div class="login-card">
+        <h1 class="login-title">予約システム</h1>
+        <p class="login-subtitle">ログイン方法を選択してください</p>
+        <div class="login-buttons">
+          <button type="button" class="btn-login btn-user" id="loginUser">利用者としてログイン</button>
+          <button type="button" class="btn-login btn-admin" id="loginAdmin">管理者としてログイン</button>
+        </div>
+        <div class="admin-password" id="adminPasswordForm" style="display: none;">
+          <input type="password" class="input" id="adminPasswordInput" placeholder="パスワード">
+          <div class="admin-password-actions">
+            <button type="button" class="btn-add" id="adminLoginConfirm">ログイン</button>
+            <button type="button" class="btn-secondary" id="adminLoginCancel">キャンセル</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 管理者画面 -->
+    <div class="screen" id="adminScreen" style="display: none;">
+      <header class="header">
+        <div class="header-top">
+          <h1 class="title">管理者</h1>
+          <button type="button" class="btn-logout" id="adminLogout">ログアウト</button>
+        </div>
+        <nav class="admin-tabs">
+          <button type="button" class="tab active" data-tab="types">予約の種類</button>
+          <button type="button" class="tab" data-tab="schedule">スケジュール</button>
+          <button type="button" class="tab" data-tab="reservations">予約状況</button>
+        </nav>
+      </header>
+
+      <main class="main">
+        <!-- 予約の種類タブ -->
+        <div class="tab-content active" id="tabTypes">
+          <div class="card">
+            <h2>予約の種類を設定</h2>
+            <form class="form-row" id="addTypeForm">
+              <input type="text" class="input" id="typeName" placeholder="例: 面談30分" required>
+              <input type="number" class="input input-num" id="typeDuration" placeholder="所要時間(分)" min="5" required>
+              <button type="submit" class="btn-add">追加</button>
+            </form>
+            <ul class="list" id="typeList"></ul>
+          </div>
+        </div>
+
+        <!-- スケジュールタブ -->
+        <div class="tab-content" id="tabSchedule">
+          <div class="card">
+            <h2>空きスケジュールを追加</h2>
+            <form class="form-stack" id="addSlotForm">
+              <div class="form-row">
+                <input type="date" class="input input-date" id="slotDate" required>
+                <input type="time" class="input input-time" id="slotTime" required>
+              </div>
+              <div class="form-row">
+                <select class="input" id="slotType" required>
+                  <option value="">予約の種類を選択</option>
+                </select>
+                <input type="number" class="input input-num" id="slotCapacity" placeholder="許容人数" min="1" value="1" required>
+              </div>
+              <button type="submit" class="btn-add">スロットを追加</button>
+            </form>
+            <h3 class="subtitle">一括設定（同一種類で複数の日付・時間を一度に追加）</h3>
+            <form class="form-stack" id="addBulkSlotForm">
+              <div class="bulk-section">
+                <label class="bulk-label">日付</label>
+                <div class="bulk-inputs" id="bulkDatesContainer">
+                  <div class="bulk-input-row">
+                    <input type="date" class="input input-date bulk-date">
+                    <button type="button" class="btn-icon btn-remove" title="削除">×</button>
+                  </div>
+                </div>
+                <button type="button" class="btn-link" id="addBulkDate">+ 日付を追加</button>
+              </div>
+              <div class="bulk-section">
+                <label class="bulk-label">時間</label>
+                <div class="bulk-inputs" id="bulkTimesContainer">
+                  <div class="bulk-input-row">
+                    <input type="time" class="input input-time bulk-time">
+                    <button type="button" class="btn-icon btn-remove" title="削除">×</button>
+                  </div>
+                </div>
+                <button type="button" class="btn-link" id="addBulkTime">+ 時間を追加</button>
+              </div>
+              <div class="form-row">
+                <select class="input" id="bulkSlotType" required>
+                  <option value="">予約の種類を選択</option>
+                </select>
+                <input type="number" class="input input-num" id="bulkSlotCapacity" placeholder="許容人数" min="1" value="1" required>
+              </div>
+              <button type="submit" class="btn-add">一括追加</button>
+            </form>
+            <h3 class="subtitle">登録済みスケジュール</h3>
+            <div class="schedule-list" id="scheduleList"></div>
+          </div>
+        </div>
+
+        <!-- 予約状況タブ -->
+        <div class="tab-content" id="tabReservations">
+          <div class="card">
+            <h2>予約一覧</h2>
+            <div class="reservation-list" id="reservationList"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 利用者画面 -->
+    <div class="screen" id="userScreen" style="display: none;">
+      <header class="header">
+        <div class="header-top">
+          <h1 class="title">予約</h1>
+          <button type="button" class="btn-logout" id="userLogout">ログアウト</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="calendar-card">
+          <div class="calendar-header">
+            <button type="button" class="btn-nav" id="userPrevMonth">‹</button>
+            <span class="calendar-title" id="userCalendarTitle"></span>
+            <button type="button" class="btn-nav" id="userNextMonth">›</button>
+          </div>
+          <div class="calendar-weekdays">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div class="calendar-days" id="userCalendarDays"></div>
+        </div>
+
+        <h2 class="section-date" id="userSectionDate"></h2>
+        <div class="slots-container" id="userSlots"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 予約モーダル -->
+  <div class="modal" id="bookingModal" style="display: none;">
+    <div class="modal-content">
+      <h2>予約登録</h2>
+      <p class="modal-slot-info" id="modalSlotInfo"></p>
+      <form id="bookingForm">
+        <input type="hidden" id="bookingSlotId">
+        <div class="form-group">
+          <label>お名前</label>
+          <input type="text" class="input" id="bookingName" required>
+        </div>
+        <div class="form-group">
+          <label>年齢</label>
+          <input type="number" class="input" id="bookingAge" min="0" max="150" required>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-add">予約する</button>
+          <button type="button" class="btn-secondary" id="bookingCancel">キャンセル</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
